@@ -1,0 +1,26 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:$(APP_PORT:8080):5000"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: "6369"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync, "always"]
+    healthcheck:
+      test: [CMD, "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+    volumes: 
+      -redis-data:/data
+  
+  volumes:
+    redis:data
